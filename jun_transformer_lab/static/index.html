@@ -11,6 +11,14 @@
 <label for="steps">最大生成トークン数</label><input id="steps" type="number" min="1" max="8" value="5"><label for="seed">乱数シード</label><input id="seed" type="number" min="0" max="999999" value="17">
 <button id="generate">連続生成</button><p id="status" role="status" aria-live="polite">トークンを入力して実験を開始。</p><hr><button id="corpus-button">学習データを見る</button><small>入力・回答を保存しません。外部AI接続なし。</small></aside>
 <div class="content"><nav class="pipeline" aria-label="計算手順"><a href="#tokens-section">Tokens</a><span>→</span><a href="#embed-section">Embedding</a><span>→</span><a href="#attention-section">Attention</a><span>→</span><a href="#ffn-section">FFN</a><span>→</span><a href="#predict-section">Softmax</a></nav>
+<section class="panel animation-panel" id="animation-section">
+<div class="section-head"><h2>推論アニメーション</h2><span class="animation-tag">実際のモデル計算</span></div>
+<p>解析した数値を順番に再生します。処理時間やモデルの思考そのものを再現するものではありません。</p>
+<div class="animation-controls"><button id="anim-play" disabled>▶ 再生</button><button id="anim-prev" disabled>← 前へ</button><button id="anim-next" disabled>次へ →</button><button id="anim-reset" disabled>最初に戻る</button><label for="anim-speed">速度 <select id="anim-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div>
+<div id="anim-stages" class="animation-stages" aria-label="推論ステップ"></div>
+<div class="animation-view"><canvas id="anim-canvas" width="900" height="330" role="img" aria-label="推論アニメーションの図。数値の説明は下に表示されます。"></canvas></div>
+<div class="animation-caption"><h3 id="anim-title">解析を開始してください</h3><p id="anim-description" aria-live="polite">左の「内部を解析」を押すと、モデルの内部処理を再生できます。</p><p id="anim-facts" class="mathline"></p></div>
+</section>
 <section class="panel" id="tokens-section"><h2>トークン化</h2><p>単語をIDに変換。選択すると各層の計算が切り替わります。</p><div id="tokens" class="chips">解析後に表示されます。</div></section>
 <section class="panel" id="embed-section"><h2>Embedding + Position</h2><p id="selected">トークンを選択</p><div id="embedding" class="scroll"></div></section>
 <section class="panel" id="attention-section"><div class="section-head"><h2>Self-Attention</h2><label for="head">Head <select id="head"><option value="0">1</option><option value="1">2</option></select></label></div><p>行 = Query、列 = Key（過去のトークン）。セルを押して計算を確認。未来のトークンはマスク。</p><div id="heat" class="scroll"></div><div class="legend"><span>0%</span><i class="heat0"></i><i class="heat2"></i><i class="heat4"></i><i class="heat6"></i><i class="heat9"></i><span>100%</span><span>× マスク</span></div><div id="qkv"></div></section>

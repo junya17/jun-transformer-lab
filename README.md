@@ -1,4 +1,4 @@
-# jun-transformer-lab v0.1.0
+# jun-transformer-lab v0.2.0
 
 実際に学習した小型Decoder-only Transformerの内部を日本語のローカルWeb UIで観察する教育用ツール。
 
@@ -52,3 +52,17 @@ node --check jun_transformer_lab/static/app.js
 
 検証対象: Token、Embedding、Attentionの確率・未来マスク、QK内積・V合計、因果性、LayerNorm・Logits、予測・生成、入力制限、HTTP認証・Origin・Host・CSP・JSON。
 実ブラウザによる描画・スマートフォン実機・Mac上での起動、GitHub Actionsの実行は未確認。
+
+## v0.2.0 推論アニメーション
+
+内部解析の後、推論アニメーションパネルで6段階（Token → Embedding → Q/K/V → Attention → FFN → Softmax）を再生できます。
+再生・一時停止、前後のステップ、任意ステップへの移動、先頭へ戻る、0.5×/1×/2×速度を搭載。
+数値は解析した実モデルのベクトル・Attention・Logitsから得られる確率を使用します。Attentionの線幅は重みに基づき、未来のKeyはマスクとして表示。選択トークンとHeadは既存の詳細画面に連動します。
+最終段階の候補は最大確率を表示しており、Sampling生成結果とは区別されます。
+アニメーションの速度や粒子は説明用の演出で、実際の処理時間・物理的なデータ転送・モデルの思考を再現するものではありません。符号色は緑（正）/紫（負）、濃さは各ベクトル内の相対的な絶対値です。
+OSの動きを減らす設定では段階内の動きを抑えます。実ブラウザ描画とMac実機は未検証です。
+
+```bash
+node tests/test_animation.js
+```
+JavaScriptのテストはNode上の模擬DOM/Canvasを用いた操作・数値・描画呼び出しの確認であり、ブラウザの描画品質テストではありません。
