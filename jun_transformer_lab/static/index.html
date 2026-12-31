@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>jun-transformer-lab</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body><header><div><span class="logo">T</span> <strong>jun-transformer-lab</strong></div><span class="local">● LOCAL / CPU</span></header>
+<main><div class="intro"><h1>Transformerの内部を観察する</h1><p>学習済みの小型モデルで、言葉が数値になり次のトークンを予測するまでを追跡。</p><div class="facts"><span>1層</span><span>16次元</span><span>2 Attention heads</span><span>4,429 パラメータ</span></div></div>
+<div class="layout"><aside class="panel settings"><h2>実験設定</h2><label for="token">セッショントークン</label><input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="ターミナルからコピー">
+<label for="example">入力例</label><select id="example"><option>the sky is</option><option>the cat sits on</option><option>the model uses</option><option>i like to learn</option></select>
+<label for="prompt">入力テキスト</label><textarea id="prompt" maxlength="300" rows="3">the sky is</textarea><small>英語・BOSを含め16トークン以内。学習語彙外は UNK。</small>
+<label for="temperature">Temperature <output id="temp-value">1.0</output></label><input id="temperature" type="range" min=".1" max="2" step=".1" value="1">
+<button id="analyze" class="primary">内部を解析</button>
+<hr><h2>文章生成</h2><label for="mode">予測方法</label><select id="mode"><option value="greedy">Greedy（最大確率）</option><option value="sample">Sampling（確率抽選）</option></select>
+<label for="steps">最大生成トークン数</label><input id="steps" type="number" min="1" max="8" value="5"><label for="seed">乱数シード</label><input id="seed" type="number" min="0" max="999999" value="17">
+<button id="generate">連続生成</button><p id="status" role="status" aria-live="polite">トークンを入力して実験を開始。</p><hr><button id="corpus-button">学習データを見る</button><small>入力・回答を保存しません。外部AI接続なし。</small></aside>
+<div class="content"><nav class="pipeline" aria-label="計算手順"><a href="#tokens-section">Tokens</a><span>→</span><a href="#embed-section">Embedding</a><span>→</span><a href="#attention-section">Attention</a><span>→</span><a href="#ffn-section">FFN</a><span>→</span><a href="#predict-section">Softmax</a></nav>
+<section class="panel" id="tokens-section"><h2>トークン化</h2><p>単語をIDに変換。選択すると各層の計算が切り替わります。</p><div id="tokens" class="chips">解析後に表示されます。</div></section>
+<section class="panel" id="embed-section"><h2>Embedding + Position</h2><p id="selected">トークンを選択</p><div id="embedding" class="scroll"></div></section>
+<section class="panel" id="attention-section"><div class="section-head"><h2>Self-Attention</h2><label for="head">Head <select id="head"><option value="0">1</option><option value="1">2</option></select></label></div><p>行 = Query、列 = Key（過去のトークン）。セルを押して計算を確認。未来のトークンはマスク。</p><div id="heat" class="scroll"></div><div class="legend"><span>0%</span><i class="heat0"></i><i class="heat2"></i><i class="heat4"></i><i class="heat6"></i><i class="heat9"></i><span>100%</span><span>× マスク</span></div><div id="qkv"></div></section>
+<section class="panel" id="ffn-section"><h2>Residual / LayerNorm / Feed Forward</h2><p>各段階の内部ベクトル（選択中トークン）。FFNは16 → 32 → 16次元。</p><div id="ffn" class="scroll"></div></section>
+<section class="panel" id="predict-section"><h2>次トークンの確率</h2><p>最後のトークンの Logits を Temperature と Softmax で確率化。</p><div id="prediction"></div><div id="distribution"></div></section>
+<section class="panel"><h2>連続生成</h2><p>予測を入力の末尾に追加して繰り返します。</p><div id="generated" class="chips"></div><p id="stop"></p></section>
+<section class="panel"><h2>学習の記録</h2><p>33文で500ステップ学習した訓練損失。汎化性能・正解率の評価ではありません。</p><canvas id="loss" width="720" height="210" aria-label="学習損失の推移"></canvas><p id="loss-info"></p><details id="corpus-details"><summary>元の訓練文と語彙</summary><div id="corpus"></div></details></section>
+<footer>教育用の小型Decoder-only Transformer。一般的なLLMやOllamaの内部を解析するツールではありません。</footer>
+</div></div></main></body></html>
